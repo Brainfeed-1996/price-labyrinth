@@ -12,23 +12,23 @@ router = APIRouter()
 # In-memory store for rules
 _rules_store: dict[str, PricingRule] = {}
 
-# Try to import RequestAuditLog for audit logging
+# Try to import AuditLogger for audit logging
 try:
-    from app.governance.audit import RequestAuditLog, AuditLogger
+    from app.governance.audit import AuditLogger
     _audit_logger = AuditLogger()
     _audit_enabled = True
 except ImportError:
     logger.warning("Audit logging not available: app.governance.audit could not be imported")
     _audit_enabled = False
 
-def _log_audit_event(rule_id: str, action: str, actor: str = "system", changes: dict = None, previous_version: int = 0):
+def _log_audit_event(rule_id: str, action: str, actor: str = "system", changes: dict = None, prev_version: int = 0):
     if _audit_enabled and _audit_logger:
         audit_entry = _audit_logger.log_action(
             rule_id=rule_id,
             action=action,
             actor=actor,
             changes=changes or {},
-            previous_version=previous_version
+            prev_version=prev_version
         )
         logger.info(f"Audit logged: {audit_entry.id}")
     else:
@@ -97,7 +97,7 @@ async def update_rule(rule_id: str, rule: PricingRule, request: Request):
     # Check if rule exists to determine if we are creating or updating
     existing_rule = _rules_store.get(rule_id)
     if existing_rule:
-        _log_audit_event(rule_id, "updated", actor="system", changes=rule.model_dump(), previous_version=existing_rule.version)
+        _log_audit_event(rule_id, "updated", actor="system", changes=rule.model_dump(), prev_version=existing_rule.version)
     else:
         _log_audit_event(rule_id, "created", actor="system", changes=rule.model_dump())
 

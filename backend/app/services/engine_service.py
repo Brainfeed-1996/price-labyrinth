@@ -45,56 +45,62 @@ class EngineService:
 
     async def _load_default_rules(self) -> None:
         """Load a set of default pricing rules."""
-        default_rules = [
-            {
-                "id": "default-volume-discount",
-                "name": "Default Volume Discount",
-                "description": "Apply a 5% discount for base prices above $100",
-                "conditions": [
-                    {
-                        "field": "base_price",
-                        "operator": "gt",
-                        "value": 100.0,
-                        "logical_group": "default",
-                    }
-                ],
-                "actions": [
-                    {
-                        "action_type": "apply_discount",
-                        "value": 5.0,
-                        "product_id": None,
-                    }
-                ],
-                "priority": 1,
-                "enabled": True,
-                "scope": "global",
-                "version": 1,
-            },
-            {
-                "id": "default-premium-margin",
-                "name": "Default Premium Margin",
-                "description": "Ensure 50% margin for electronics category",
-                "conditions": [
-                    {
-                        "field": "category",
-                        "operator": "eq",
-                        "value": "electronics",
-                        "logical_group": "default",
-                    }
-                ],
-                "actions": [
-                    {
-                        "action_type": "set_margin",
-                        "value": 50.0,
-                        "product_id": None,
-                    }
-                ],
-                "priority": 2,
-                "enabled": True,
-                "scope": "category",
-                "version": 1,
-            },
-        ]
+        default_rules = {
+            "rules": [
+                {
+                    "id": "default-volume-discount",
+                    "name": "Default Volume Discount",
+                    "description": "Apply a 5% discount for base prices above $100",
+                    "conditions": [
+                        {
+                            "field": "base_price",
+                            "operator": "gt",
+                            "value": 100.0,
+                            "logical_group": "default",
+                        }
+                    ],
+                    "actions": [
+                        {
+                            "action_type": "apply_discount",
+                            "value": 5.0,
+                            "target_product_id": None,
+                        }
+                    ],
+                    "priority": 1,
+                    "enabled": True,
+                    "scope": "global",
+                    "version": 1,
+                    "created_at": "2026-01-01T00:00:00Z",
+                    "updated_at": "2026-01-01T00:00:00Z",
+                },
+                {
+                    "id": "default-premium-margin",
+                    "name": "Default Premium Margin",
+                    "description": "Ensure 50% margin for electronics category",
+                    "conditions": [
+                        {
+                            "field": "category",
+                            "operator": "eq",
+                            "value": "electronics",
+                            "logical_group": "default",
+                        }
+                    ],
+                    "actions": [
+                        {
+                            "action_type": "set_margin",
+                            "value": 50.0,
+                            "target_product_id": None,
+                        }
+                    ],
+                    "priority": 2,
+                    "enabled": True,
+                    "scope": "category",
+                    "version": 1,
+                    "created_at": "2026-01-01T00:00:00Z",
+                    "updated_at": "2026-01-01T00:00:00Z",
+                },
+            ]
+        }
         try:
             rules = load_rules_from_dict(default_rules)
             self.rules_store = {rule.id: rule for rule in rules}
