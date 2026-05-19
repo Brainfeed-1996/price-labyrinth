@@ -1,0 +1,32 @@
+# Python — recursive
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+backend/.env
+backend/venv/
+backend/env/
+backend/*.db
+
+# Node — recursive
+**/node_modules/
+**/dist/
+**/.vite/
+**/.swc/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Docker
+docker-compose.override.yml

@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: price-labyrinth-backend
+  labels:
+    app: price-labyrinth-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: price-labyrinth-backend
+  template:
+    metadata:
+      labels:
+        app: price-labyrinth-backend
+    spec:
+      containers:
+      - name: backend
+        image: price-labyrinth-backend:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: REDIS_URL
+          value: "redis://redis:6379/0"
+        - name: PYTHONPATH
+          value: "/app"
+        volumeMounts:
+        - name: app-volume
+          mountPath: /app
+      - name: frontend
+        image: price-labyrinth-frontend:latest
+        ports:
+        - containerPort: 80
+      - name: redis
+        image: redis:7-alpine
+        ports:
+        - containerPort: 6379
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+      volumes:
+      - name: app-volume
+        hostPath:
+          path: ./backend
+      - name: redis-data
+        hostPath:
+          path: ./redis-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: price-labyrinth-backend-service
+spec:
+  selector:
+    app: price-labyrinth-backend
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: price-labyrinth-frontend-service
+spec:
+  selector:
+    app: price-labyrinth-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: price-labyrinth-redis-service
+spec:
+  selector:
+    app: redis
+  ports:
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
+  type: ClusterIP
